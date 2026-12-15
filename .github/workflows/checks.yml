@@ -18,16 +18,36 @@ env:
   WRANGLER_HIDE_BANNER: 'true'
 jobs:
   checks:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Lint
+            script: lint:scripts
+          - name: Type check
+            script: typecheck
+          - name: Tests
+            script: test
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
         with:
           package-token: ${{ secrets.GITHUB_TOKEN }}
       - run: pnpm types:worker
-      - run: pnpm lint:scripts
-      - run: pnpm typecheck
-      - run: pnpm test
+        if: matrix.script == 'typecheck'
+      - run: pnpm run "$CHECK_SCRIPT"
+        env:
+          CHECK_SCRIPT: ${{ matrix.script }}
+  build:
+    name: Build and Worker smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          package-token: ${{ secrets.GITHUB_TOKEN }}
       - run: pnpm build
       - run: node scripts/smoke.mjs
       - name: Upload tested Worker build

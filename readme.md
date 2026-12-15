@@ -34,6 +34,8 @@ Pipe the legacy `GOOGLE_*` and `PANDLE_*` environment entries over SSH to `pnpm 
 
 Pushes to `master` validate and deploy to production automatically. Run **Deploy BOS API** manually from `master` or `codex/workers-d1-migration` to deploy to staging. Both paths apply D1 migrations and deploy the tested build only after validation succeeds.
 
+Lint, type checking, tests and the Worker build run as four parallel jobs. The Worker smoke test runs in the build job once the compiled Worker is available.
+
 ## Migration and recovery
 
 1. Use a complete MariaDB snapshot taken with `mysqldump --single-transaction --quick --skip-lock-tables --no-tablespaces --hex-blob --default-character-set=utf8mb4` and the BOS database's existing credentials. Send the dump directly over SSH to private storage. The R2 rehearsal candidates were OAuth login HTML, so the rehearsal used an SSH snapshot. The `pnpm db:backup` command validates a selected R2 object before accepting it.
