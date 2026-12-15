@@ -28,6 +28,7 @@
     "migrations:apply:production": "wrangler d1 migrations apply DB --remote --config wrangler.production.jsonc"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "drizzle-orm": "0.45.4",
     "jose": "^6",
     "nuxt": "4.7.1",

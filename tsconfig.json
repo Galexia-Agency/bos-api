@@ -4,5 +4,5 @@
     "types": ["@cloudflare/workers-types", "node"],
     "strict": true
   },
-  "include": [".nuxt/types/nitro*.d.ts", "server/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "worker-configuration.d.ts", "drizzle.config.ts"]
+  "include": [".nuxt/types/nitro*.d.ts", "server/**/*.ts", "mcp/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "worker-configuration.d.ts", "drizzle.config.ts"]
 }

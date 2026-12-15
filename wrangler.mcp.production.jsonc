@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "bos-mcp",
+  "main": "./mcp/worker.ts",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "mcp-bos.galexia.agency",
+      "custom_domain": true
+    }
+  ],
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "galexia.cloudflareaccess.com",
+    "ACCESS_AUD": "c00dc5880840b56f5ee8475cce1cdb2c2383fc4343b07293710483b1e14e3076"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bos-api",
+      "database_id": "fb832fc2-d664-49f4-8123-4f28401f7477"
+    }
+  ]
+}
