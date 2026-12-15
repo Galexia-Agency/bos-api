@@ -16,10 +16,11 @@ async function accessToken(env: Bindings) {
   if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.GOOGLE_REFRESH_TOKEN) throw upstream()
   const res = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       grant_type: 'refresh_token', client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
       refresh_token: env.GOOGLE_REFRESH_TOKEN
-    }),
+    }).toString(),
     signal: AbortSignal.timeout(10000)
   })
   if (!res.ok) throw upstream()
