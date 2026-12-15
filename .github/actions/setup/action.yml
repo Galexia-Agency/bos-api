@@ -1,0 +1,20 @@
+name: Set up BOS API
+description: Install locked package versions
+inputs:
+  package-token:
+    required: true
+    description: Token with read access to the Galexia ESLint package
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: pnpm
+        registry-url: https://npm.pkg.github.com
+        scope: '@galexia-agency'
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+      env:
+        NODE_AUTH_TOKEN: ${{ inputs.package-token }}
