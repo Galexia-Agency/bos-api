@@ -1,0 +1,28 @@
+version: 2
+
+updates:
+  # Dependabot uses the repository's existing GitHub Packages read access.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      patch:
+        update-types:
+          - patch
+    ignore:
+      # Update Galexia packages alongside the changes that need them.
+      - dependency-name: '@galexia-agency/*'
+      # Node type majors follow the Node version in GitHub Actions.
+      - dependency-name: '@types/node'
+        update-types:
+          - 'version-update:semver-major'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - '*'
