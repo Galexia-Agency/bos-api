@@ -1,12 +1,11 @@
 name: Deploy BOS API
 on:
+  push:
+    branches: [master]
   workflow_dispatch:
-    inputs:
-      target:
-        description: Deployment environment
-        required: true
-        type: choice
-        options: [staging, production]
+concurrency:
+  group: bos-api-${{ github.event_name == 'push' && 'production' || 'staging' }}
+  cancel-in-progress: false
 permissions:
   contents: read
   packages: read
@@ -15,25 +14,28 @@ env:
   WRANGLER_SEND_METRICS: 'false'
   WRANGLER_HIDE_BANNER: 'true'
 jobs:
+  validate:
+    if: github.ref == 'refs/heads/master' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/workers-d1-migration')
+    uses: ./.github/workflows/checks.yml
+    with:
+      upload-worker: true
   deploy:
-    if: (inputs.target == 'production' && github.ref == 'refs/heads/master') || (inputs.target == 'staging' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/codex/workers-d1-migration'))
+    needs: validate
     runs-on: ubuntu-latest
-    environment: ${{ inputs.target }}
-    concurrency: bos-api-${{ inputs.target }}
+    environment: ${{ github.event_name == 'push' && 'production' || 'staging' }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
         with:
           package-token: ${{ secrets.GITHUB_TOKEN }}
-      - run: pnpm types:worker
-      - run: pnpm lint:scripts
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
-      - run: node scripts/smoke.mjs
+      - name: Download tested Worker build
+        uses: actions/download-artifact@v4
+        with:
+          name: bos-api-worker
+          path: .output/
       - name: Validate deployment and apply migrations
         env:
-          TARGET: ${{ inputs.target }}
+          TARGET: ${{ github.event_name == 'push' && 'production' || 'staging' }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |

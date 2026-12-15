@@ -2,7 +2,13 @@ name: API checks
 on:
   pull_request:
   push:
-    branches: [master, codex/workers-d1-migration]
+    branches: [codex/workers-d1-migration]
+  workflow_call:
+    inputs:
+      upload-worker:
+        description: Pass the tested Worker build to the deployment job
+        type: boolean
+        default: false
 permissions:
   contents: read
   packages: read
@@ -24,3 +30,15 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       - run: node scripts/smoke.mjs
+      - name: Upload tested Worker build
+        if: inputs.upload-worker
+        uses: actions/upload-artifact@v4
+        with:
+          name: bos-api-worker
+          path: |
+            .output/server/
+            .output/public/
+            !.output/**/.dev.vars*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1

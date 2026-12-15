@@ -30,7 +30,9 @@ Generate schema changes with `pnpm migrations:generate:schema`. Review generated
 
 Use the existing BOS Access application. Configure its audience and team hostname in Wrangler and retain its OPTIONS forwarding so the Worker can apply its origin allowlist. Disable `workers.dev` and deployment preview URLs. Use `WRITE_ENABLED=false` to pause changes, including both Pandle routes, whenever a frozen dataset is needed.
 
-Pipe the legacy `GOOGLE_*` and `PANDLE_*` environment entries over SSH to `pnpm exec tsx scripts/migration/worker-secrets.ts staging` or `production`. The utility uploads the values via Wrangler without printing them. Runner credentials for the deployment workflow belong in the designated GitHub environment, with `CLOUDFLARE_API_TOKEN` and the `CLOUDFLARE_ACCOUNT_ID` variable. Grant the repository read access to the Galexia ESLint package. Use the workflow dispatch to deploy a tested revision. Production deploys from `master`.
+Pipe the legacy `GOOGLE_*` and `PANDLE_*` environment entries over SSH to `pnpm exec tsx scripts/migration/worker-secrets.ts staging` or `production`. The utility uploads the values via Wrangler without printing them. Runner credentials for the deployment workflow belong in the designated GitHub environment, with `CLOUDFLARE_API_TOKEN` and the `CLOUDFLARE_ACCOUNT_ID` variable. Grant the repository read access to the Galexia ESLint package.
+
+Pushes to `master` validate and deploy to production automatically. Run **Deploy BOS API** manually from `master` or `codex/workers-d1-migration` to deploy to staging. Both paths apply D1 migrations and deploy the tested build only after validation succeeds.
 
 ## Migration and recovery
 
