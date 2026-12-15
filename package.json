@@ -37,7 +37,7 @@
   },
   "devDependencies": {
     "@galexia-agency/eslint-config-galexia": "3.3.0",
-    "@stylistic/eslint-plugin": "^4.4.1",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "@types/node": "^24",
     "@cloudflare/workers-types": "^5",
     "drizzle-kit": "^0.31",
