@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bos-api-staging",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bos-api-staging",
+      "database_id": "2b99600b-76b0-485c-b78d-fbaed7e0a354",
+      "migrations_dir": "drizzle",
+      "migrations_table": "migrations"
+    }
+  ],
+  "vars": {
+    "BOS_ENV": "staging",
+    "WRITE_ENABLED": "false",
+    "ACCESS_TEAM_DOMAIN": "galexia.cloudflareaccess.com",
+    "ACCESS_AUD": "30307b6c89c8001191bf27b556916d910494f1700ae92e67f78cf0991532aae5",
+    "ALLOWED_ORIGINS": "https://bos.galexia.agency,http://localhost:8888,http://localhost:3000"
+  },
+  "triggers": {
+    "crons": []
+  },
+  "observability": {
+    "enabled": true
+  },
+  "main": ".output/server/index.mjs",
+  "compatibility_flags": [
+    "no_nodejs_compat_v2"
+  ],
+  "routes": [
+    {
+      "pattern": "api-staging.galexia.agency",
+      "custom_domain": true
+    }
+  ]
+}

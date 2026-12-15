@@ -1,0 +1,64 @@
+name: API checks
+on:
+  pull_request:
+  push:
+    branches: [codex/workers-d1-migration]
+  workflow_call:
+    inputs:
+      upload-worker:
+        description: Pass the tested Worker build to the deployment job
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  packages: read
+env:
+  NUXT_TELEMETRY_DISABLED: '1'
+  WRANGLER_SEND_METRICS: 'false'
+  WRANGLER_HIDE_BANNER: 'true'
+jobs:
+  checks:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Lint
+            script: lint:scripts
+          - name: Type check
+            script: typecheck
+          - name: Tests
+            script: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          package-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: pnpm types:worker
+        if: matrix.script == 'typecheck'
+      - run: pnpm run "$CHECK_SCRIPT"
+        env:
+          CHECK_SCRIPT: ${{ matrix.script }}
+  build:
+    name: Build and Worker smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with:
+          package-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: pnpm build
+      - run: node scripts/smoke.mjs
+      - name: Upload tested Worker build
+        if: inputs.upload-worker
+        uses: actions/upload-artifact@v4
+        with:
+          name: bos-api-worker
+          path: |
+            .output/server/
+            .output/public/
+            !.output/**/.dev.vars*
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
